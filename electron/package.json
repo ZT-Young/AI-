@@ -1,0 +1,51 @@
+{
+  "name": "ecommerce-ai-platform",
+  "version": "1.0.0",
+  "description": "AI智能客服电商平台",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "build:dir": "electron-builder --win --dir"
+  },
+  "build": {
+    "appId": "com.ecommerce.aiplatform",
+    "productName": "AI智能客服电商平台",
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "files": [
+      "**/*",
+      "!node_modules/**",
+      "!frontend/**/node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/target/ecommerce-ai-platform-1.0.0.jar",
+        "to": "app/backend.jar"
+      },
+      {
+        "from": "../frontend/user-app/dist",
+        "to": "app/frontend"
+      },
+      {
+        "from": "../database",
+        "to": "app/database"
+      },
+      {
+        "from": "../启动项目.bat",
+        "to": "app/"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  }
+}

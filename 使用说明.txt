@@ -1,0 +1,40 @@
+========================================
+  AI智能客服电商平台 - 使用说明
+========================================
+
+【环境要求】
+  - JDK 17 或更高版本
+  - MySQL 8.0+
+  - Node.js 16+ (前端需要)
+
+【快速启动】
+  1. 双击运行 "启动项目.bat"
+  2. 等待自动完成初始化
+  3. 打开浏览器访问 http://localhost:3000
+
+【手动启动】
+  1. 确保MySQL已运行，执行 database/schema.sql 初始化数据库
+  2. 启动后端: cd backend && java -jar target/ecommerce-ai-platform-1.0.0.jar
+  3. 启动前端: cd frontend/user-app && npm run dev
+
+【默认账号】
+  用户名: admin
+  密  码: admin123
+
+【访问地址】
+  用户端:    http://localhost:3000
+  后端API:   http://localhost:8080/api
+  API文档:   http://localhost:8080/api/doc.html
+
+【数据库配置】
+  默认配置: localhost:3306, 数据库名: ecommerce
+  如需修改，编辑 backend/src/main/resources/application.yml
+
+【功能说明】
+  - 商品浏览、搜索、分类筛选
+  - 购物车、下单、订单管理
+  - 收货地址管理
+  - AI智能客服咨询
+  - 用户注册登录
+
+========================================
