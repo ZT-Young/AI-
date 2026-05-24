@@ -1,32 +1,38 @@
 <template>
   <div class="pc-app">
-    <!-- PC Header -->
     <header class="pc-header" v-if="!isFullscreenPage">
-      <div class="header-inner container">
+      <div class="header-inner top-header container">
         <router-link to="/home" class="logo">
-          <span class="logo-icon">&#9733;</span>
-          <span class="logo-text">AI智能客服电商平台</span>
+          <span class="logo-icon">AI</span>
+          <span class="logo-text">MegaMall</span>
         </router-link>
 
-        <nav class="main-nav">
-          <router-link to="/home" class="nav-link">首页</router-link>
-          <router-link to="/category" class="nav-link">全部分类</router-link>
-        </nav>
+        <button class="location-chip" @click="goSearchByKeyword('本地好物')">
+          <span>&#128205;</span>
+          <strong>配送至</strong>
+          <em>深圳</em>
+        </button>
 
         <div class="header-search" v-if="!isLoginPage">
+          <select v-model="searchScope" class="header-search-select">
+            <option value="">全部</option>
+            <option value="2">数码</option>
+            <option value="1">服饰</option>
+            <option value="4">生鲜</option>
+            <option value="5">家居</option>
+          </select>
           <input
             v-model="searchKeyword"
             type="text"
-            placeholder="搜索商品..."
+            placeholder="搜索手机、电脑、服饰、生鲜..."
             @keyup.enter="goSearch"
             class="header-search-input"
           />
-          <button class="header-search-btn" @click="goSearch">&#128269;</button>
+          <button class="header-search-btn" @click="goSearch">搜索</button>
         </div>
 
         <div class="header-actions">
           <template v-if="isLoggedIn">
-            <router-link to="/cart" class="header-action-link">&#128722; 购物车</router-link>
             <div class="header-user-menu">
               <div class="header-user-trigger" @click.stop="showUserMenu = !showUserMenu">
                 <img :src="userAvatar" class="header-avatar" alt="" />
@@ -42,20 +48,51 @@
                 <a class="dropdown-item danger" @click="handleLogout">退出登录</a>
               </div>
             </div>
+            <router-link to="/cart" class="cart-link">
+              <span>&#128722;</span>
+              <strong>购物车</strong>
+            </router-link>
           </template>
           <template v-else>
-            <router-link to="/login" class="btn btn-primary btn-sm">登录</router-link>
+            <router-link to="/login" class="header-login">
+              <span>你好，请登录</span>
+              <strong>账户与订单</strong>
+            </router-link>
+            <router-link to="/cart" class="cart-link">
+              <span>&#128722;</span>
+              <strong>购物车</strong>
+            </router-link>
           </template>
+        </div>
+      </div>
+
+      <div class="market-nav">
+        <div class="market-nav-inner container">
+          <router-link to="/category" class="all-menu">&#9776; 全部分类</router-link>
+          <router-link
+            v-for="item in marketNavItems"
+            :key="item.label"
+            :to="item.link"
+            class="market-link"
+          >
+            {{ item.label }}
+          </router-link>
+          <button
+            v-for="keyword in quickSearches"
+            :key="keyword"
+            class="quick-search"
+            @click="goSearchByKeyword(keyword)"
+          >
+            {{ keyword }}
+          </button>
         </div>
       </div>
     </header>
 
-    <!-- Page Content -->
     <main class="pc-main">
       <router-view />
     </main>
 
-    <!-- PC Footer -->
     <footer class="pc-footer" v-if="!isFullscreenPage">
       <div class="footer-inner container">
         <div class="footer-grid">
@@ -88,7 +125,6 @@
       </div>
     </footer>
 
-    <!-- Customer Service Floating Button -->
     <CustomerServiceFloat v-if="isLoggedIn && !isFullscreenPage" />
   </div>
 </template>
@@ -103,7 +139,17 @@ const router = useRouter()
 const userStore = useUserStore()
 
 const searchKeyword = ref('')
+const searchScope = ref('')
 const showUserMenu = ref(false)
+const marketNavItems = ref([
+  { label: '今日优惠', link: '/search?keyword=优惠' },
+  { label: '热销榜单', link: '/search?keyword=Pro' },
+  { label: '数码电器', link: '/category?id=2' },
+  { label: '品质生活', link: '/category?id=1' },
+  { label: '食品生鲜', link: '/category?id=4' },
+  { label: 'AI客服', link: '/customer-service' }
+])
+const quickSearches = ref(['iPhone', 'MacBook', '降噪耳机', '车厘子'])
 
 const closeUserMenu = (e) => {
   const menu = document.querySelector('.header-user-menu')
@@ -124,9 +170,18 @@ const isFullscreenPage = computed(() => {
 })
 
 const goSearch = () => {
-  if (searchKeyword.value.trim()) {
-    router.push(`/search?keyword=${encodeURIComponent(searchKeyword.value.trim())}`)
+  const keyword = searchKeyword.value.trim()
+  const params = new URLSearchParams()
+  if (keyword) params.set('keyword', keyword)
+  if (searchScope.value) params.set('categoryId', searchScope.value)
+  if (params.toString()) {
+    router.push(`/search?${params.toString()}`)
   }
+}
+
+const goSearchByKeyword = (keyword) => {
+  searchKeyword.value = keyword
+  router.push(`/search?keyword=${encodeURIComponent(keyword)}`)
 }
 
 const handleLogout = async () => {
@@ -155,33 +210,89 @@ html, body {
 }
 
 .pc-header {
-  background: var(--white);
-  border-bottom: 1px solid var(--border-color);
+  background: #131921;
+  color: white;
+  border-bottom: none;
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.2);
 }
 
 .header-inner {
   display: flex;
   align-items: center;
-  height: var(--header-height);
-  gap: 24px;
+  min-height: 64px;
+  gap: 14px;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--primary-color);
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: white;
   white-space: nowrap;
   text-decoration: none;
 }
 
-.logo-icon { font-size: 20px; }
+.logo:hover,
+.location-chip:hover,
+.header-login:hover,
+.cart-link:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.logo-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff8a3d, #ff5c1b);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+
+.location-chip {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 0 5px;
+  align-items: center;
+  min-width: 92px;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: white;
+  background: transparent;
+}
+
+.location-chip span {
+  grid-row: span 2;
+  font-size: 16px;
+}
+
+.location-chip strong {
+  color: #cbd5e1;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.location-chip em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+}
 
 .main-nav { display: flex; gap: 2px; }
 
@@ -203,46 +314,100 @@ html, body {
 
 .header-search {
   flex: 1;
-  max-width: 420px;
+  max-width: none;
   position: relative;
+  display: flex;
+  height: 42px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: white;
+}
+
+.header-search:focus-within {
+  border-color: #ffb703;
+}
+
+.header-search-select {
+  width: 98px;
+  height: 100%;
+  border: none;
+  border-right: 1px solid #d1d5db;
+  border-radius: 0;
+  color: #111827;
+  background: #f3f4f6;
 }
 
 .header-search-input {
-  width: 100%;
-  height: 36px;
-  padding: 0 40px 0 14px;
-  border: 1.5px solid var(--border-color);
-  border-radius: 18px;
-  font-size: 13px;
+  flex: 1;
+  height: 100%;
+  padding: 0 14px;
+  border: none;
+  border-radius: 0;
+  font-size: 14px;
   outline: none;
-  transition: border-color 0.2s;
-  box-sizing: border-box;
+  color: #111827;
 }
 
-.header-search-input:focus { border-color: var(--primary-color); }
+.header-search-input:focus { border-color: transparent; }
 
 .header-search-btn {
-  position: absolute;
-  right: 3px;
-  top: 3px;
-  width: 30px;
-  height: 30px;
+  width: 72px;
+  height: 100%;
   border: none;
-  background: var(--primary-color);
-  color: white;
-  border-radius: 50%;
+  background: #ffb703;
+  color: #111827;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
   margin-left: auto;
+}
+
+.header-login,
+.cart-link,
+.header-user-trigger {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: white;
+}
+
+.header-login {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 9px;
+  line-height: 1.1;
+}
+
+.header-login span {
+  color: #cbd5e1;
+  font-size: 11px;
+}
+
+.header-login strong,
+.cart-link strong {
+  font-size: 13px;
+}
+
+.cart-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 9px;
+  font-weight: 800;
+}
+
+.cart-link span {
+  font-size: 22px;
 }
 
 .header-action-link {
@@ -264,14 +429,13 @@ html, body {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 6px;
-  border-radius: var(--radius-sm);
+  padding: 7px 8px;
   cursor: pointer;
   transition: background 0.2s;
   font-size: 13px;
 }
 
-.header-user-trigger:hover { background: var(--bg-color); }
+.header-user-trigger:hover { border-color: rgba(255, 255, 255, 0.45); }
 
 .header-avatar {
   width: 28px;
@@ -281,6 +445,47 @@ html, body {
 }
 
 .arrow-down { font-size: 9px; color: var(--text-color-lighter); }
+
+.market-nav {
+  background: #232f3e;
+}
+
+.market-nav-inner {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+}
+
+.all-menu,
+.market-link,
+.quick-search {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: white;
+  background: transparent;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.all-menu {
+  font-weight: 800;
+}
+
+.quick-search {
+  color: #fde68a;
+}
+
+.all-menu:hover,
+.market-link:hover,
+.quick-search:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
 
 .user-dropdown {
   position: absolute;

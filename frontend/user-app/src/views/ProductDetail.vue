@@ -31,13 +31,20 @@
           </div>
 
           <div class="meta-row">
-            <span>Sales: {{ product.sales || 0 }}</span>
-            <span>Stock: {{ product.stock || 0 }}</span>
+            <span>★★★★★ {{ product.sales || 0 }}+ 人已购买</span>
+            <span>库存 {{ product.stock || 0 }} {{ product.unit || '件' }}</span>
           </div>
 
-          <!-- Spec selection -->
+          <div class="delivery-card">
+            <div>
+              <strong>配送至 深圳</strong>
+              <span>预计明日达，满 99 元免运费</span>
+            </div>
+            <router-link to="/customer-service">咨询 AI 客服</router-link>
+          </div>
+
           <div class="spec-section" v-if="Object.keys(specMap).length">
-            <h4 class="spec-label">Specifications</h4>
+            <h4 class="spec-label">选择规格</h4>
             <div class="spec-group" v-for="(values, name) in specMap" :key="name">
               <div class="spec-group-name">{{ name }}</div>
               <div class="spec-values">
@@ -53,7 +60,6 @@
             </div>
           </div>
 
-          <!-- Quantity -->
           <div class="quantity-section">
             <span class="spec-label">数量</span>
             <div class="quantity-control">
@@ -63,7 +69,6 @@
             </div>
           </div>
 
-          <!-- Actions -->
           <div class="action-buttons">
             <button class="btn btn-primary btn-lg" @click="addToCart">加入购物车</button>
             <button class="btn btn-danger btn-lg" @click="buyNow">立即购买</button>
@@ -74,15 +79,39 @@
               AI客服咨询
             </router-link>
           </div>
+
+          <div class="assurance-grid">
+            <span>正品保障</span>
+            <span>7天无理由</span>
+            <span>极速退款</span>
+            <span>售后可追踪</span>
+          </div>
         </div>
       </div>
 
-      <!-- Product detail content -->
-      <div class="detail-section card">
-        <h2 class="detail-title">商品详情</h2>
-        <div class="detail-content" v-html="product.detail"></div>
-        <div class="detail-placeholder" v-if="!product.detail">
-          <p>Detailed product description will appear here.</p>
+      <div class="detail-layout">
+        <aside class="shop-card card">
+          <h3>{{ product.shopName || 'AI精选店铺' }}</h3>
+          <p>店铺已完成资质审核，支持 AI 客服、订单追踪与售后处理。</p>
+          <div class="shop-metrics">
+            <div><strong>4.9</strong><span>综合评分</span></div>
+            <div><strong>98%</strong><span>好评率</span></div>
+            <div><strong>24h</strong><span>客服在线</span></div>
+          </div>
+          <router-link
+            :to="{ path: '/customer-service', query: { merchantId: product.merchantId, source: 'shop' } }"
+            class="btn btn-outline shop-btn"
+          >
+            联系店铺
+          </router-link>
+        </aside>
+
+        <div class="detail-section card">
+          <h2 class="detail-title">商品详情</h2>
+          <div class="detail-content" v-html="product.detail"></div>
+          <div class="detail-placeholder" v-if="!product.detail">
+            <p>暂无详细描述，建议联系 AI 客服获取更多参数和购买建议。</p>
+          </div>
         </div>
       </div>
     </div>
@@ -211,6 +240,10 @@ onMounted(async () => {
   display: flex;
   gap: 32px;
   margin-bottom: 24px;
+  padding: 24px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
 }
 
 /* Gallery */
@@ -308,10 +341,44 @@ onMounted(async () => {
 
 .meta-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
   font-size: 13px;
   color: var(--text-color-lighter);
   margin-bottom: 16px;
+}
+
+.delivery-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid #fed7aa;
+  border-radius: var(--radius-md);
+  background: #fff7ed;
+}
+
+.delivery-card strong,
+.delivery-card span {
+  display: block;
+}
+
+.delivery-card strong {
+  margin-bottom: 4px;
+  color: #9a3412;
+}
+
+.delivery-card span {
+  color: var(--text-color-light);
+  font-size: 12px;
+}
+
+.delivery-card a {
+  color: var(--primary-color);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* Spec section */
@@ -420,10 +487,84 @@ onMounted(async () => {
 .action-buttons {
   display: flex;
   gap: 10px;
+  margin-bottom: 14px;
 }
 
 .action-buttons .btn {
   flex: 1;
+}
+
+.assurance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.assurance-grid span {
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #047857;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.shop-card {
+  padding: 18px;
+  position: sticky;
+  top: 124px;
+}
+
+.shop-card h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.shop-card p {
+  color: var(--text-color-light);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.shop-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.shop-metrics div {
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.shop-metrics strong,
+.shop-metrics span {
+  display: block;
+}
+
+.shop-metrics strong {
+  color: var(--primary-color);
+  font-size: 16px;
+}
+
+.shop-metrics span {
+  color: var(--text-color-lighter);
+  font-size: 11px;
+}
+
+.shop-btn {
+  width: 100%;
 }
 
 /* Detail section */
@@ -452,5 +593,26 @@ onMounted(async () => {
   text-align: center;
   padding: 60px 0;
   color: var(--text-color-lighter);
+}
+
+@media (max-width: 900px) {
+  .product-layout,
+  .detail-layout {
+    display: block;
+  }
+
+  .product-gallery {
+    width: 100%;
+    margin-bottom: 18px;
+  }
+
+  .shop-card {
+    position: static;
+    margin-bottom: 18px;
+  }
+
+  .assurance-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 </style>
